@@ -1,0 +1,20 @@
+{
+  "targets": {
+    "math": {
+      "kind": "c-object",
+      "compile_commands": "math.json"
+    },
+    "app": {
+      "kind": "c-executable",
+      "compile_commands": "app.json",
+      "links": ["math"],
+      "smoke": {"expect_exit": 0, "expect_stdout": "c-ok:42\n"}
+    }
+  },
+  "providers": {"math": "include/math"},
+  "generators": [
+    {"kind": "copy", "output": "generated/config.h", "from": "templates/config.h"}
+  ],
+  "dependency_lock": "dependencies.lock",
+  "policy": {"max_lines": 20, "max_bytes": 700}
+}

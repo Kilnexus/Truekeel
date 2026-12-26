@@ -1,0 +1,37 @@
+{
+  "project": {"name": "safety-mixed", "version": "1.0.0"},
+  "targets": {
+    "qlib": {
+      "kind": "zig-object",
+      "zig": "src/queue.zig"
+    },
+    "c_app": {
+      "kind": "c-executable",
+      "compile_commands": "c_app.json",
+      "links": ["qlib"],
+      "smoke": {"expect_exit": 0}
+    },
+    "z_app": {
+      "kind": "zig-executable",
+      "zig": "src/z_caller.zig",
+      "compile_commands": "z_app.json",
+      "links": ["qlib"],
+      "smoke": {"expect_exit": 0}
+    }
+  },
+  "verification": {
+    "contracts": ["contracts/safety.json"],
+    "safety": {
+      "sources": ["src/c_caller.c", "src/z_caller.zig", "src/queue.zig", "src/c_queue.c"],
+      "entrypoints": ["c_calls_zig", "z_calls_c", "z_acquire_maybe", "z_calls_c_queue",
+                      "c_calls_zig_acquire_maybe_known", "z_calls_z_acquire_maybe_known",
+                      "c_calls_zig_borrow_read", "z_calls_c_borrow_read", "z_calls_z_borrow_read",
+                      "good_callback_sync", "good_thread_handoff", "good_mutual_release",
+                      "good_mutual_pair_release", "good_close_failure_protocol",
+                      "good_region_borrow", "good_mapping_view"],
+      "budget": 6000,
+      "verify_contracts": true
+    }
+  },
+  "policy": {"max_lines": 500, "max_bytes": 15000}
+}

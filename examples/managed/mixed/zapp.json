@@ -1,0 +1,7 @@
+[
+  {
+    "directory": ".",
+    "file": "src/c_provider.c",
+    "arguments": ["zig", "clang", "-std=c17", "-c", "src/c_provider.c"]
+  }
+]

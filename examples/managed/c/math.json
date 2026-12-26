@@ -1,0 +1,7 @@
+[
+  {
+    "directory": ".",
+    "file": "src/math.c",
+    "arguments": ["zig", "clang", "-std=c11", "-Iinclude/math", "-c", "src/math.c"]
+  }
+]

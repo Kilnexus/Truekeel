@@ -1,0 +1,7 @@
+[
+  {
+    "directory": ".",
+    "file": "src/runtime.c",
+    "arguments": ["zig", "clang", "-std=c17", "-Iinclude/safety", "-c", "src/runtime.c"]
+  }
+]

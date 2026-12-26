@@ -1,0 +1,1 @@
+[{"directory": ".", "file": "use.c", "arguments": ["zig", "clang", "-std=c17", "-c", "use.c"]}]

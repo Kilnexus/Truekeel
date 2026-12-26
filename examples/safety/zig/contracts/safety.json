@@ -1,0 +1,121 @@
+{
+  "format": "truekeel.contract/1",
+  "id": "safety-c-contracts",
+  "version": "1.0.0",
+  "source": "local:examples/safety/c",
+  "targets": ["x86_64-windows-gnu"],
+  "requires_core": ["abi-facts/1", "effects/1"],
+  "interfaces": [
+    {
+      "symbol": "tk_acquire",
+      "calling_convention": "c",
+      "effects": [
+        {
+          "kind": "acquire",
+          "resource_type": "buffer",
+          "elem_bytes": 4,
+          "elem_align": 4,
+          "type_name": "int32",
+          "length": {"arg": 0, "unit": "elements"}
+        }
+      ]
+    },
+    {
+      "symbol": "tk_acquire_bytes",
+      "calling_convention": "c",
+      "effects": [
+        {
+          "kind": "acquire",
+          "resource_type": "buffer",
+          "elem_bytes": 4,
+          "elem_align": 4,
+          "type_name": "int32",
+          "length": {"arg": 0, "unit": "bytes"}
+        }
+      ]
+    },
+    {
+      "symbol": "tk_acquire_ints",
+      "calling_convention": "c",
+      "effects": [
+        {
+          "kind": "acquire",
+          "resource_type": "buffer",
+          "elem_bytes": 4,
+          "elem_align": 4,
+          "type_name": "int32",
+          "length": {"arg": 0, "unit": "elements"}
+        }
+      ]
+    },
+    {
+      "symbol": "tk_release",
+      "calling_convention": "c",
+      "effects": [{"kind": "release", "arg": 0}]
+    },
+    {
+      "symbol": "tk_queue_new",
+      "calling_convention": "c",
+      "effects": [
+        {
+          "kind": "acquire",
+          "resource_type": "queue",
+          "elem_bytes": 1,
+          "elem_align": 1,
+          "type_name": "TkQueue",
+          "length": {"const": 1, "unit": "elements"}
+        }
+      ]
+    },
+    {
+      "symbol": "tk_queue_push",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "transfer", "arg": 1, "condition": {"result": {"eq": 0}}}
+      ]
+    },
+    {
+      "symbol": "tk_queue_clear",
+      "calling_convention": "c",
+      "effects": [{"kind": "release", "arg": 0, "allow_null": true}]
+    },
+    {
+      "symbol": "tk_queue_release",
+      "calling_convention": "c",
+      "effects": [{"kind": "release", "arg": 0}]
+    },
+    {
+      "symbol": "tk_borrow_mut",
+      "calling_convention": "c",
+      "effects": [
+        {
+          "kind": "borrow",
+          "arg": 0,
+          "mode": "write",
+          "offset": {"arg": 1},
+          "length": {"arg": 2},
+          "result": "view"
+        }
+      ]
+    },
+    {
+      "symbol": "tk_borrow_read",
+      "calling_convention": "c",
+      "effects": [
+        {
+          "kind": "borrow",
+          "arg": 0,
+          "mode": "read",
+          "offset": {"arg": 1},
+          "length": {"arg": 2},
+          "result": "view"
+        }
+      ]
+    },
+    {
+      "symbol": "tk_consume",
+      "calling_convention": "c",
+      "effects": [{"kind": "transfer", "arg": 0}]
+    }
+  ]
+}

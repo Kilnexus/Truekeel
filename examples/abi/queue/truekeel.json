@@ -1,0 +1,29 @@
+{
+  "project": {"name": "abi-queue", "version": "1.0.0"},
+  "targets": {
+    "zlib": {
+      "kind": "zig-object",
+      "zig": "src/queue.zig",
+      "modules": {"packet": "src/abi_packet.zig"}
+    },
+    "c_app": {
+      "kind": "c-executable",
+      "compile_commands": "c_app.json",
+      "links": ["zlib"],
+      "smoke": {"expect_exit": 0, "expect_stdout": "abi-ok:42:42\n"}
+    },
+    "z_app": {
+      "kind": "zig-executable",
+      "zig": "src/z_app.zig",
+      "modules": {"packet": "src/abi_packet.zig"},
+      "compile_commands": "c_provider.json",
+      "smoke": {"expect_exit": 0}
+    }
+  },
+  "providers": {"zlib": "include/zlib"},
+  "verification": {
+    "abi": true,
+    "contracts": ["contracts/abi.json"]
+  },
+  "policy": {"max_lines": 160, "max_bytes": 6000}
+}

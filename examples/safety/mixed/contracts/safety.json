@@ -1,0 +1,352 @@
+{
+  "format": "truekeel.contract/1",
+  "id": "safety-c-contracts",
+  "version": "1.0.0",
+  "source": "local:examples/safety/c",
+  "targets": ["x86_64-windows-gnu"],
+  "requires_core": ["abi-facts/1", "effects/1"],
+  "interfaces": [
+    {
+      "symbol": "tk_acquire",
+      "calling_convention": "c",
+      "effects": [
+        {
+          "kind": "acquire",
+          "resource_type": "buffer",
+          "elem_bytes": 4,
+          "elem_align": 4,
+          "type_name": "int32",
+          "length": {"arg": 0, "unit": "elements"}
+        }
+      ]
+    },
+    {
+      "symbol": "tk_acquire_maybe",
+      "calling_convention": "c",
+      "effects": [
+        {
+          "kind": "acquire",
+          "resource_type": "buffer",
+          "elem_bytes": 4,
+          "elem_align": 4,
+          "type_name": "int32",
+          "length": {"arg": 0, "unit": "elements"},
+          "may_fail": true,
+          "condition": {"result": {"nonnull": true}}
+        }
+      ]
+    },
+    {
+      "symbol": "tk_acquire_bytes",
+      "calling_convention": "c",
+      "effects": [
+        {
+          "kind": "acquire",
+          "resource_type": "buffer",
+          "elem_bytes": 4,
+          "elem_align": 4,
+          "type_name": "int32",
+          "length": {"arg": 0, "unit": "bytes"}
+        }
+      ]
+    },
+    {
+      "symbol": "tk_acquire_ints",
+      "calling_convention": "c",
+      "effects": [
+        {
+          "kind": "acquire",
+          "resource_type": "buffer",
+          "elem_bytes": 4,
+          "elem_align": 4,
+          "type_name": "int32",
+          "length": {"arg": 0, "unit": "elements"}
+        }
+      ]
+    },
+    {
+      "symbol": "tk_release",
+      "calling_convention": "c",
+      "effects": [{"kind": "release", "arg": 0}]
+    },
+    {
+      "symbol": "tk_release_opt",
+      "calling_convention": "c",
+      "effects": [{"kind": "release", "arg": 0, "allow_null": true}]
+    },
+    {
+      "symbol": "tk_queue_new",
+      "calling_convention": "c",
+      "effects": [
+        {
+          "kind": "acquire",
+          "resource_type": "queue",
+          "elem_bytes": 1,
+          "elem_align": 1,
+          "type_name": "TkQueue",
+          "length": {"const": 1, "unit": "elements"}
+        }
+      ]
+    },
+    {
+      "symbol": "tk_queue_push",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "transfer", "arg": 1, "condition": {"result": {"eq": 0}}}
+      ]
+    },
+    {
+      "symbol": "tk_queue_clear",
+      "calling_convention": "c",
+      "effects": [{"kind": "release", "arg": 0, "allow_null": true}]
+    },
+    {
+      "symbol": "tk_queue_release",
+      "calling_convention": "c",
+      "effects": [{"kind": "release", "arg": 0}]
+    },
+    {
+      "symbol": "tk_borrow_mut",
+      "calling_convention": "c",
+      "effects": [
+        {
+          "kind": "borrow",
+          "arg": 0,
+          "mode": "write",
+          "offset": {"arg": 1},
+          "length": {"arg": 2},
+          "result": "view"
+        }
+      ]
+    },
+    {
+      "symbol": "tk_borrow_read",
+      "calling_convention": "c",
+      "effects": [
+        {
+          "kind": "borrow",
+          "arg": 0,
+          "mode": "read",
+          "offset": {"arg": 1},
+          "length": {"arg": 2},
+          "result": "view"
+        }
+      ]
+    },
+    {
+      "symbol": "tk_consume",
+      "calling_convention": "c",
+      "effects": [{"kind": "transfer", "arg": 0}]
+    },
+    {
+      "symbol": "tk_c_queue_new",
+      "calling_convention": "c",
+      "effects": [
+        {
+          "kind": "acquire",
+          "resource_type": "queue",
+          "elem_bytes": 1,
+          "elem_align": 1,
+          "type_name": "TkQueue",
+          "length": {"const": 1, "unit": "elements"}
+        }
+      ]
+    },
+    {
+      "symbol": "tk_c_queue_push",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "transfer", "arg": 1, "condition": {"result": {"eq": 0}}}
+      ]
+    },
+    {
+      "symbol": "tk_c_queue_clear",
+      "calling_convention": "c",
+      "effects": [{"kind": "release", "arg": 0, "allow_null": true}]
+    },
+    {
+      "symbol": "tk_c_queue_release",
+      "calling_convention": "c",
+      "effects": [{"kind": "release", "arg": 0}]
+    },
+    {
+      "symbol": "tk_z_acquire_maybe",
+      "calling_convention": "c",
+      "effects": [
+        {
+          "kind": "acquire",
+          "resource_type": "buffer",
+          "elem_bytes": 4,
+          "elem_align": 4,
+          "type_name": "int32",
+          "length": {"arg": 0, "unit": "elements"},
+          "may_fail": true,
+          "condition": {"result": {"nonnull": true}}
+        }
+      ]
+    },
+    {
+      "symbol": "tk_z_borrow_read",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "borrow", "arg": 0, "mode": "read",
+         "offset": {"arg": 1}, "length": {"arg": 2}, "result": "view"}
+      ]
+    },
+    {
+      "symbol": "tk_c_borrow_read",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "borrow", "arg": 0, "mode": "read",
+         "offset": {"arg": 1}, "length": {"arg": 2}, "result": "view"}
+      ]
+    },
+    {
+      "symbol": "tk_callback_register",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "callback_register", "owner": 0, "callback": 1, "event": 2}
+      ]
+    },
+    {
+      "symbol": "tk_callback_cancel",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "callback_cancel", "arg": 0}
+      ]
+    },
+    {
+      "symbol": "tk_callback_invoke",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "callback_invoke", "arg": 0}
+      ]
+    },
+    {
+      "symbol": "tk_callback_save",
+      "calling_convention": "c",
+      "effects": [{"kind": "callback_save", "arg": 0}]
+    },
+    {
+      "symbol": "tk_callback_post",
+      "calling_convention": "c",
+      "effects": [{"kind": "callback_post", "arg": 0}]
+    },
+    {
+      "symbol": "tk_callback_dispatch",
+      "calling_convention": "c",
+      "effects": [{"kind": "callback_dispatch", "arg": 0}]
+    },
+    {
+      "symbol": "tk_callback_enter",
+      "calling_convention": "c",
+      "effects": [{"kind": "callback_enter", "arg": 0}]
+    },
+    {
+      "symbol": "tk_callback_exit",
+      "calling_convention": "c",
+      "effects": [{"kind": "callback_exit", "arg": 0}]
+    },
+    {
+      "symbol": "tk_thread_new",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "acquire", "resource_type": "thread-task", "elem_bytes": 1,
+         "elem_align": 1, "type_name": "thread-task", "destroyer": "tk_thread_join"}
+      ]
+    },
+    {
+      "symbol": "tk_thread_join",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "thread_join", "arg": 0, "resource_type": "thread-task"}
+      ]
+    },
+    {
+      "symbol": "tk_thread_send",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "thread_send", "task": 0, "arg": 1}
+      ]
+    },
+    {
+      "symbol": "tk_thread_recv",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "thread_recv", "task": 0}
+      ]
+    },
+    {
+      "symbol": "tk_handle_open",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "acquire", "resource_type": "windows-handle", "elem_bytes": 1,
+         "elem_align": 1, "type_name": "handle", "destroyer": "tk_handle_close"}
+      ]
+    },
+    {
+      "symbol": "tk_handle_close",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "close", "arg": 0, "resource_type": "windows-handle",
+         "condition": {"result": {"eq": 0}}}
+      ]
+    },
+    {
+      "symbol": "tk_handle_close_force",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "release", "arg": 0, "resource_type": "windows-handle",
+         "ignore_released": true}
+      ]
+    },
+    {
+      "symbol": "tk_region_open",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "acquire", "resource_type": "memory-region", "elem_bytes": 1,
+         "elem_align": 1, "type_name": "region", "length": {"arg": 0, "unit": "bytes"},
+         "destroyer": "tk_region_close"}
+      ]
+    },
+    {
+      "symbol": "tk_region_close",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "release", "arg": 0, "resource_type": "memory-region"}
+      ]
+    },
+    {
+      "symbol": "tk_region_view",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "borrow", "arg": 0, "mode": "read", "offset": {"arg": 1},
+         "length": {"arg": 2}, "result": "view"}
+      ]
+    },
+    {
+      "symbol": "tk_mapping_open",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "acquire", "resource_type": "file-mapping", "elem_bytes": 1,
+         "elem_align": 1, "type_name": "mapping", "length": {"arg": 0, "unit": "bytes"},
+         "destroyer": "tk_mapping_close"}
+      ]
+    },
+    {
+      "symbol": "tk_mapping_close",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "release", "arg": 0, "resource_type": "file-mapping"}
+      ]
+    },
+    {
+      "symbol": "tk_mapping_view",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "borrow", "arg": 0, "mode": "read", "offset": {"arg": 1},
+         "length": {"arg": 2}, "result": "view"}
+      ]
+    }
+  ]
+}

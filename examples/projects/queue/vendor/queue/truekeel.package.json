@@ -1,0 +1,7 @@
+{
+  "name": "queue",
+  "version": "1.0.0",
+  "dependencies": {
+    "store": "=1.0.0"
+  }
+}

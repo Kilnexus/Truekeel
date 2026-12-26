@@ -1,0 +1,7 @@
+[
+  {
+    "directory": ".",
+    "file": "src/core.c",
+    "arguments": ["zig", "clang", "-std=c11", "-c", "src/core.c"]
+  }
+]

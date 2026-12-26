@@ -1,0 +1,4 @@
+#ifndef TK_GENERATED_CONFIG_H
+#define TK_GENERATED_CONFIG_H
+#define GENERATED_VALUE 42
+#endif

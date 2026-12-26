@@ -1,0 +1,7 @@
+[
+  {
+    "directory": ".",
+    "file": "src/main.c",
+    "arguments": ["zig", "clang", "-std=c11", "-Iinclude/ziglib", "-c", "src/main.c"]
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "targets": {
+    "app": {
+      "kind": "zig-executable",
+      "zig": "src/main.zig",
+      "modules": {"values": "src/values.zig"},
+      "smoke": {"expect_exit": 0}
+    }
+  },
+  "policy": {"max_lines": 20, "max_bytes": 900}
+}

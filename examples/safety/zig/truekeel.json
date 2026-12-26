@@ -1,0 +1,25 @@
+{
+  "project": {"name": "safety-zig", "version": "1.0.0"},
+  "targets": {
+    "safety": {
+      "kind": "zig-object",
+      "zig": "src/safety.zig"
+    },
+    "app": {
+      "kind": "zig-executable",
+      "zig": "src/main.zig",
+      "compile_commands": "runtime.json",
+      "smoke": {"expect_exit": 0}
+    }
+  },
+  "verification": {
+    "contracts": ["contracts/safety.json"],
+    "safety": {
+      "sources": ["src/safety.zig"],
+      "entrypoints": ["good_defer", "errdefer_case", "try_case", "good_zig_loop_three"],
+      "budget": 4000,
+      "verify_contracts": false
+    }
+  },
+  "policy": {"max_lines": 300, "max_bytes": 12000}
+}

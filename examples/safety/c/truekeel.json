@@ -1,0 +1,26 @@
+{
+  "project": {"name": "safety-c", "version": "1.0.0"},
+  "targets": {
+    "app": {
+      "kind": "c-executable",
+      "compile_commands": "compile_commands.json",
+      "smoke": {"expect_exit": 0}
+    }
+  },
+  "verification": {
+    "contracts": ["contracts/safety.json"],
+    "safety": {
+      "sources": ["src/safety.c"],
+      "entrypoints": [
+        "good_cleanup", "good_bounds", "good_units", "good_div_guard",
+        "good_realloc", "good_borrow_disjoint", "good_queue_roundtrip", "good_null_guard",
+        "good_cleanup_goto", "good_loop_three", "good_loop_zero",
+        "good_queue_failure_release", "good_borrow_reads", "good_single_release",
+        "good_acquire_maybe_known", "good_acquire_maybe_else_known", "good_recursive_known"
+      ],
+      "budget": 6000,
+      "verify_contracts": true
+    }
+  },
+  "policy": {"max_lines": 750, "max_bytes": 40000}
+}

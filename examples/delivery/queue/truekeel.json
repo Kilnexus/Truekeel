@@ -1,0 +1,18 @@
+{
+  "project": {"name": "delivery-queue", "version": "1.0.0"},
+  "targets": {
+    "queue": {
+      "kind": "zig-library",
+      "zig": "src/library.zig"
+    }
+  },
+  "verification": {
+    "delivery": {
+      "files": [
+        {"source": "include/delivery/delivery.h", "target": "include/delivery/delivery.h"}
+      ],
+      "claims": ["managed-build"]
+    }
+  },
+  "policy": {"max_lines": 120, "max_bytes": 6000}
+}

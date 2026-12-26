@@ -1,0 +1,29 @@
+[
+  {
+    "directory": ".",
+    "file": "src/main.c",
+    "arguments": [
+      "zig", "clang", "-std=c17",
+      "-Ivendor/queue/include", "-Ivendor/store/include",
+      "-c", "src/main.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "vendor/queue/src/queue.c",
+    "arguments": [
+      "zig", "clang", "-std=c17",
+      "-Ivendor/queue/include", "-Ivendor/store/include",
+      "-c", "vendor/queue/src/queue.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "vendor/store/src/store.c",
+    "arguments": [
+      "zig", "clang", "-std=c17",
+      "-Ivendor/store/include",
+      "-c", "vendor/store/src/store.c"
+    ]
+  }
+]

@@ -1,0 +1,1014 @@
+[
+  {
+    "directory": ".",
+    "file": "src/native/util.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/util.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/sha256.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/sha256.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/fsio.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/fsio.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/json.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/json.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/json_parse.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/json_parse.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/process.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/process.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/snapshot.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/snapshot.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/toolchain.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/toolchain.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/cunit.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/cunit.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/cargs.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/cargs.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/cast.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/cast.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/cast_filter.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/cast_filter.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/zunit.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/zunit.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/zigresolve.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/zigresolve.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/manifest.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/manifest.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/policy.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/policy.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/workspace.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/workspace.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/wsreport.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/wsreport.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/wsrules.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/wsrules.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/rules.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/rules.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/rules_public.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/rules_public.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/rules_sig.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/rules_sig.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/proj_base64.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/proj_base64.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/proj_util.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/proj_util.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/proj_settings.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/proj_settings.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/proj_eval.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/proj_eval.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/proj_targets.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/proj_targets.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/proj_generators.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/proj_generators.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/proj_packages.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/proj_packages.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/proj_lock.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/proj_lock.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/proj_lock_validate.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/proj_lock_validate.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/proj_lock_diff.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/proj_lock_diff.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/proj_restore.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/proj_restore.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/proj_template.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/proj_template.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/proj_cmd.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/proj_cmd.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/proj_cmd_extra.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/proj_cmd_extra.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/proj_headers.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/proj_headers.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/managed_exec.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/managed_exec.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/managed_exec_util.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/managed_exec_util.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/managed_exec_run.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/managed_exec_run.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/managed_exec_cmd.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/managed_exec_cmd.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/managed_gate.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/managed_gate.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/delivery_native.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/delivery_native.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/delivery_dispatch.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/delivery_dispatch.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/delivery_consume.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/delivery_consume.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/delivery_benchmark.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/delivery_benchmark.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/delivery_core.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/delivery_core.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/delivery_proof.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/delivery_proof.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/abi_compare.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/abi_compare.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/abi_signature.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/abi_signature.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/abi_layout.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/abi_layout.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/abi_zigprobe.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/abi_zigprobe.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/abi_cfacts.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/abi_cfacts.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/abi_fieldtype.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/abi_fieldtype.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/abi_contract.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/abi_contract.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/abi_contract_validate.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/abi_contract_validate.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/abi_cmd.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/abi_cmd.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/abi_pairs.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/abi_pairs.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_lex.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_lex.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_contract.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_contract.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_state.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_state.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_eval.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_eval.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_call.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_call.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_call_ext.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_call_ext.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_preproc.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_preproc.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_prepass.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_prepass.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_zig_build.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_zig_build.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_field_apply.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_field_apply.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_field_plan.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_field_plan.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_call_helpers.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_call_helpers.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_recursion_apply.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_recursion_apply.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_recursion.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_recursion.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_primary.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_primary.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_walk.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_walk.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_assign_ext.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_assign_ext.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_struct.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_struct.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_array_index.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_array_index.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_sizeof.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_sizeof.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_condition_call.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_condition_call.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_walk_decl.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_walk_decl.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_analysis.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_analysis.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_scope.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_scope.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_scope_load.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_scope_load.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_scope_finish.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_scope_finish.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safe_protocol_support.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safe_protocol_support.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safety_cache.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safety_cache.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/cli_util.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/cli_util.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safety_builtin.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safety_builtin.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/safety_cmd.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/safety_cmd.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/cmd_check.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/cmd_check.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/profile_cmd.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/profile_cmd.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/main.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/main.c"
+    ]
+  }
+]

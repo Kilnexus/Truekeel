@@ -1,0 +1,46 @@
+{
+  "format": "truekeel.lock/1",
+  "resolver": "truekeel-project/1",
+  "project": {
+    "name": "delivery-queue",
+    "version": "1.0.0",
+    "manifest_sha256": "20a4328dced9f202d2cbb533acfeed68ea8a32daa2a53ede06f14d2e4d97c330",
+    "files": [
+      {
+        "path": "include/delivery/delivery.h",
+        "sha256": "1a08843ea0607a68f80ed911219e20e632461181fca7e64345e92f12c81df30d",
+        "bytes": 158,
+        "data": "I2lmbmRlZiBUS19ERUxJVkVSWV9ICiNkZWZpbmUgVEtfREVMSVZFUllfSAoKI2luY2x1ZGUgPHN0ZGludC5oPgoKaW50MzJfdCB0a19saWJfYWRkKGludDMyX3QgYSwgaW50MzJfdCBiKTsKaW50MzJfdCB0a19saWJfbXVsKGludDMyX3QgYSwgaW50MzJfdCBiKTsKCiNlbmRpZgo="
+      },
+      {
+        "path": "src/library.zig",
+        "sha256": "d53320db639b0bc40a45b2931008bf0fe0cc6317d228e5c4d5470d47cbcf2413",
+        "bytes": 127,
+        "data": "ZXhwb3J0IGZuIHRrX2xpYl9hZGQoYTogaTMyLCBiOiBpMzIpIGkzMiB7CiAgICByZXR1cm4gYSArIGI7Cn0KCmV4cG9ydCBmbiB0a19saWJfbXVsKGE6IGkzMiwgYjogaTMyKSBpMzIgewogICAgcmV0dXJuIGEgKiBiOwp9Cg=="
+      },
+      {
+        "path": "truekeel.json",
+        "sha256": "20a4328dced9f202d2cbb533acfeed68ea8a32daa2a53ede06f14d2e4d97c330",
+        "bytes": 416,
+        "data": "ewogICJwcm9qZWN0IjogeyJuYW1lIjogImRlbGl2ZXJ5LXF1ZXVlIiwgInZlcnNpb24iOiAiMS4wLjAifSwKICAidGFyZ2V0cyI6IHsKICAgICJxdWV1ZSI6IHsKICAgICAgImtpbmQiOiAiemlnLWxpYnJhcnkiLAogICAgICAiemlnIjogInNyYy9saWJyYXJ5LnppZyIKICAgIH0KICB9LAogICJ2ZXJpZmljYXRpb24iOiB7CiAgICAiZGVsaXZlcnkiOiB7CiAgICAgICJmaWxlcyI6IFsKICAgICAgICB7InNvdXJjZSI6ICJpbmNsdWRlL2RlbGl2ZXJ5L2RlbGl2ZXJ5LmgiLCAidGFyZ2V0IjogImluY2x1ZGUvZGVsaXZlcnkvZGVsaXZlcnkuaCJ9CiAgICAgIF0sCiAgICAgICJjbGFpbXMiOiBbIm1hbmFnZWQtYnVpbGQiXQogICAgfQogIH0sCiAgInBvbGljeSI6IHsibWF4X2xpbmVzIjogMTIwLCAibWF4X2J5dGVzIjogNjAwMH0KfQo="
+      }
+    ],
+    "tests": [],
+    "required_tests": []
+  },
+  "dependencies": [],
+  "graph": {
+    "nodes": [
+      {
+        "id": "target/queue@499864a8e1b6",
+        "kind": "target",
+        "name": "queue",
+        "version": "1",
+        "path": "src/library.zig",
+        "config": "499864a8e1b6ee465f2781a52f59b571babf023a8033f473060dcd92370742e6"
+      }
+    ],
+    "edges": []
+  },
+  "lock_sha256": "ae95c04e124a376a2eb22be5431bde8726c2148b1c0b39073898e6fa656ace53"
+}

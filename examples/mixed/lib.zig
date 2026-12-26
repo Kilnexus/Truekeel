@@ -1,0 +1,1 @@
+export fn twice(n: i32) i32 { return 2 * n; }

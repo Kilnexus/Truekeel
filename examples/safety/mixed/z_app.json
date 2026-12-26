@@ -1,0 +1,12 @@
+[
+  {
+    "directory": ".",
+    "file": "src/runtime.c",
+    "arguments": ["zig", "clang", "-std=c17", "-Iinclude/safety", "-c", "src/runtime.c"]
+  },
+  {
+    "directory": ".",
+    "file": "src/c_queue.c",
+    "arguments": ["zig", "clang", "-std=c17", "-Iinclude/safety", "-c", "src/c_queue.c"]
+  }
+]

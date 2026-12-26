@@ -1,0 +1,79 @@
+[
+  {
+    "directory": ".",
+    "file": "src/native/util.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/util.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/sha256.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/sha256.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/fsio.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/fsio.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/json.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/json.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/json_parse.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/json_parse.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/process.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/process.c"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/native/selftest.c",
+    "arguments": [
+      "zig",
+      "clang",
+      "-std=c11",
+      "-c",
+      "src/native/selftest.c"
+    ]
+  }
+]

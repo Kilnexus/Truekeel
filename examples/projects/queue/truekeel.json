@@ -1,0 +1,43 @@
+{
+  "project": {
+    "name": "queue-demo",
+    "version": "1.0.0",
+    "dependencies": [
+      {"name": "store", "version": "1.0.0", "path": "vendor/store"},
+      {"name": "queue", "version": "1.0.0", "path": "vendor/queue"}
+    ],
+    "tests": [
+      {
+        "id": "queue-fifo",
+        "target": "queue_test",
+        "required": true,
+        "expect_exit": 0,
+        "expect_stdout": "queue-ok:42\n"
+      },
+      {
+        "id": "queue-app",
+        "target": "app",
+        "required": true,
+        "expect_exit": 0,
+        "expect_stdout": "queue-ok:42\n"
+      }
+    ],
+    "required_tests": ["queue-fifo", "queue-app"]
+  },
+  "targets": {
+    "app": {
+      "kind": "c-executable",
+      "compile_commands": "compile_commands.json",
+      "uses": ["queue"],
+      "smoke": {"expect_exit": 0, "expect_stdout": "queue-ok:42\n"}
+    },
+    "queue_test": {
+      "kind": "c-executable",
+      "compile_commands": "tests.json",
+      "uses": ["queue"],
+      "smoke": {"expect_exit": 0, "expect_stdout": "queue-ok:42\n"}
+    }
+  },
+  "dependency_lock": "truekeel.lock.json",
+  "policy": {"max_lines": 200, "max_bytes": 8000}
+}

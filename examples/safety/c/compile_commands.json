@@ -1,0 +1,17 @@
+[
+  {
+    "directory": ".",
+    "file": "src/main.c",
+    "arguments": ["zig", "clang", "-std=c17", "-Iinclude/safety", "-c", "src/main.c"]
+  },
+  {
+    "directory": ".",
+    "file": "src/runtime.c",
+    "arguments": ["zig", "clang", "-std=c17", "-Iinclude/safety", "-c", "src/runtime.c"]
+  },
+  {
+    "directory": ".",
+    "file": "src/safety.c",
+    "arguments": ["zig", "clang", "-std=c17", "-Iinclude/safety", "-c", "src/safety.c"]
+  }
+]

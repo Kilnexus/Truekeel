@@ -1,0 +1,18 @@
+{
+  "format": "truekeel.contract/1",
+  "id": "h07-pair",
+  "version": "1.0.0",
+  "source": "local:h07",
+  "targets": ["x86_64-windows-gnu"],
+  "requires_core": ["abi-facts/1", "effects/1"],
+  "interfaces": [
+    {
+      "symbol": "tk_pair_external",
+      "calling_convention": "c",
+      "effects": [
+        {"kind": "transfer", "arg": 0, "condition": {"result": {"eq": 0}}},
+        {"kind": "transfer", "arg": 1, "condition": {"result": {"eq": 1}}}
+      ]
+    }
+  ]
+}

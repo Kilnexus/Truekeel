@@ -1,0 +1,1 @@
+{"targets": {"lib": {"zig": "lib.zig", "modules": {"values": "values.zig"}}}}

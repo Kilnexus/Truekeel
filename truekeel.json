@@ -1,0 +1,74 @@
+{
+  "targets": {
+    "truekeel": {
+      "kind": "zig-library",
+      "zig": "src/zig_frontend.zig",
+      "compile_commands": "truekeel-build.json",
+      "smoke": {
+        "exports": [
+          "tk_budget",
+          "tk_includes",
+          "tk_parse_zig",
+          "tk_reconcile",
+          "tk_zig",
+          "tk_zig_nodes"
+        ]
+      }
+    },
+    "truekeel-native-cli": {
+      "kind": "c-executable",
+      "compile_commands": "truekeel-native-build.json",
+      "links": [
+        "truekeel"
+      ]
+    },
+    "truekeel-native-selftest": {
+      "kind": "c-executable",
+      "compile_commands": "truekeel-native-test-build.json"
+    }
+  },
+  "providers": {
+    "truekeel": "include"
+  },
+  "roles": {
+    "build.zig": "excluded",
+    "examples/c/main.c": "excluded",
+    "examples/mixed/lib.zig": "excluded",
+    "examples/mixed/use.c": "excluded",
+    "examples/zig/lib.zig": "excluded",
+    "examples/zig/values.zig": "excluded",
+    "examples/managed/c/src/main.c": "excluded",
+    "examples/managed/c/src/math.c": "excluded",
+    "examples/managed/mixed/src/lib.zig": "excluded",
+    "examples/managed/mixed/src/main.c": "excluded",
+    "examples/managed/mixed/src/zmain.zig": "excluded",
+    "examples/managed/mixed/src/c_provider.c": "excluded",
+    "examples/managed/zig/src/main.zig": "excluded",
+    "examples/managed/zig/src/values.zig": "excluded",
+    "examples/abi/queue/src/abi_packet.zig": "excluded",
+    "examples/abi/queue/src/c_app.c": "excluded",
+    "examples/abi/queue/src/c_provider.c": "excluded",
+    "examples/abi/queue/src/queue.zig": "excluded",
+    "examples/abi/queue/src/z_app.zig": "excluded",
+    "examples/delivery/queue/src/library.zig": "excluded",
+    "examples/projects/queue/src/main.c": "excluded",
+    "examples/projects/queue/tests/queue_test.c": "excluded",
+    "examples/projects/queue/vendor/queue/src/queue.c": "excluded",
+    "examples/projects/queue/vendor/store/src/store.c": "excluded",
+    "examples/safety/c/src/main.c": "excluded",
+    "examples/safety/c/src/runtime.c": "excluded",
+    "examples/safety/c/src/safety.c": "excluded",
+    "examples/safety/mixed/src/c_caller.c": "excluded",
+    "examples/safety/mixed/src/c_queue.c": "excluded",
+    "examples/safety/mixed/src/queue.zig": "excluded",
+    "examples/safety/mixed/src/runtime.c": "excluded",
+    "examples/safety/mixed/src/z_caller.zig": "excluded",
+    "examples/safety/zig/src/main.zig": "excluded",
+    "examples/safety/zig/src/runtime.c": "excluded",
+    "examples/safety/zig/src/safety.zig": "excluded"
+  },
+  "policy": {
+    "max_lines": 1000,
+    "max_bytes": 20000
+  }
+}

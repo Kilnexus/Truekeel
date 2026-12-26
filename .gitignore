@@ -1,0 +1,16 @@
+# Local development state
+.agent/
+.tmp/
+.to_delete/
+.zig-cache/
+zig-out/
+__pycache__/
+*.py[cod]
+*.pdb
+*.obj
+*.exe
+*.dll
+*.lib
+*.log
+.env
+.env.*
