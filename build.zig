@@ -95,6 +95,9 @@ pub fn build(b: *std.Build) void {
         "src/native/safe_call_ext.c",
         "src/native/safe_preproc.c",
         "src/native/safe_prepass.c",
+        "src/native/safe_initializer.c",
+        "src/native/safe_layout.c",
+        "src/native/safe_frontend.c",
         "src/native/safe_zig_build.c",
         "src/native/safe_field_apply.c",
         "src/native/safe_field_plan.c",
@@ -169,7 +172,9 @@ pub fn build(b: *std.Build) void {
     const test_step = b.step("test", "Build and run native C tests against the six-export truekeel.dll");
     test_step.dependOn(&run_tests.step);
 
-    if (b.option([]const u8, "col6forge-root", "Read-only Col6Forge source tree for frontend regression")) |root| {
+    const col6forge = b.option([]const u8, "col6forge-root", "Read-only Col6Forge source tree for frontend regression");
+    const frontend_tests = b.option(bool, "frontend-tests", "Run local frontend regressions with PowerShell 7") orelse false;
+    if (frontend_tests or col6forge != null) {
         const frontend = b.addSystemCommand(&.{ "pwsh", "-NoProfile", "-File" });
         frontend.setCwd(b.path("."));
         frontend.addFileArg(b.path("tests/native_frontend.ps1"));
@@ -177,7 +182,7 @@ pub fn build(b: *std.Build) void {
         frontend.addArtifactArg(executable);
         frontend.addArg("-Engine");
         frontend.addFileArg(engine.getEmittedBin());
-        frontend.addArgs(&.{ "-Col6ForgeRoot", root });
+        if (col6forge) |root| frontend.addArgs(&.{ "-Col6ForgeRoot", root });
         test_step.dependOn(&frontend.step);
     }
 }

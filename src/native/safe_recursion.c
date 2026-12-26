@@ -1,14 +1,16 @@
 #include "safe_internal.h"
 #include "cli_util.h"
 
-static int rec_load(const TkJson *info, SafeTokens *toks, SafeFunc **fs_out,
+static int rec_load(const TkJson *source_list, const TkJson *info, SafeTokens *toks, SafeFunc **fs_out,
                     size_t *fc_out, SafeFunc *target_out) {
     const char *abs = tk_json_get_str(info, "abs", "");
     TkBuf content; char err[512] = "";
-    if (!tk_read_file(abs, &content, 16U * 1024U * 1024U, err, sizeof(err))) return 0;
+    const TkJson *src = source_list->as.array.items[tk_json_get_int(info,"source_index",0)];
+    if (!safe_source_content(abs,tk_json_get_str(src,"expanded",NULL),&content,err,sizeof(err))) return 0;
     int ok = safe_tokenize(content.data ? content.data : "", content.len, toks);
     tk_buf_free(&content);
     if (!ok) return 0;
+    toks->layouts = tk_json_get(src,"layouts");
     SafeFunc *fs = NULL; size_t fc = 0;
     safe_extract_functions(toks, (int)tk_json_get_int(info, "lang", 0), &fs, &fc);
     const char *name = tk_json_get_str(info, "symbol", "");
@@ -145,7 +147,7 @@ int safe_solve_recursion(const char *root, const TkJson *source_list, const TkJs
         const TkJson *src = source_list->as.array.items[si];
         const char *abs = tk_json_get_str(src, "abs", "");
         TkBuf content; char err[512] = "";
-        if (!tk_read_file(abs, &content, 16U * 1024U * 1024U, err, sizeof(err))) continue;
+        if (!safe_source_content(abs,tk_json_get_str(src,"expanded",NULL),&content,err,sizeof(err))) continue;
         SafeTokens toks;
         if (!safe_tokenize(content.data ? content.data : "", content.len, &toks)) { tk_buf_free(&content); continue; }
         tk_buf_free(&content);
@@ -157,6 +159,7 @@ int safe_solve_recursion(const char *root, const TkJson *source_list, const TkJs
             tk_json_object_set_z(info, "target", tk_json_get_str(src, "target", ""));
             tk_json_object_set_z(info, "file", tk_json_get_str(src, "rel", ""));
             tk_json_object_set_z(info, "abs", abs);
+            tk_json_object_set_int(info, "source_index", (long long)si);
             tk_json_object_set_int(info, "lang", tk_json_get_int(src, "lang", 0));
             tk_json_object_set_int(info, "line", fs[fi].line);
             tk_json_array_push(all_fns, info);
@@ -169,7 +172,7 @@ int safe_solve_recursion(const char *root, const TkJson *source_list, const TkJs
     for (size_t i = 0; i < n; ++i) {
         const TkJson *info = all_fns->as.array.items[i];
         SafeTokens toks; SafeFunc *fs = NULL, f; size_t fc = 0;
-        if (!rec_load(info, &toks, &fs, &fc, &f)) continue;
+        if (!rec_load(source_list,info, &toks, &fs, &fc, &f)) continue;
         const SafeTokens *t = &toks;
         for (size_t k = f.body_start + 1; k + 1 < f.body_end; ++k) {
             if (t->items[k].kind != SAFE_ST_IDENT || strcmp(t->items[k + 1].text, "(")) continue;
@@ -219,7 +222,7 @@ int safe_solve_recursion(const char *root, const TkJson *source_list, const TkJs
             for (size_t g = 0; g < gn; ++g) {
                 const TkJson *info = all_fns->as.array.items[group[g]];
                 SafeTokens toks; SafeFunc *fs = NULL, f; size_t fc = 0;
-                if (!rec_load(info, &toks, &fs, &fc, &f)) {
+                if (!rec_load(source_list,info, &toks, &fs, &fc, &f)) {
                     tk_json_array_push(next, rec_aggregate(NULL, NULL, info, round, "UNRESOLVED_LOAD"));
                     continue;
                 }

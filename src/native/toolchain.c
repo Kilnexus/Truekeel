@@ -18,7 +18,7 @@ void tk_tool_free(TkToolInfo *tool) {
     memset(tool, 0, sizeof(*tool));
 }
 
-static int tk_hash_file(const char *path, char out[65]) {
+int tk_hash_file(const char *path, char out[65]) {
     wchar_t *wide = NULL;
     if (!tk_utf8_to_wide(path, &wide)) return 0;
     FILE *file = _wfopen(wide, L"rb");

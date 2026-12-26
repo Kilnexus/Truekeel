@@ -7,7 +7,7 @@ enum {
     SAFE_ST_IDENT = 1, SAFE_ST_NUM, SAFE_ST_STRING, SAFE_ST_CHAR, SAFE_ST_PUNCT
 };
 typedef struct SafeTok { int kind; char *text; long line; } SafeTok;
-typedef struct SafeTokens { SafeTok *items; size_t len; char *rel; } SafeTokens;
+typedef struct SafeTokens { SafeTok *items; size_t len; char *rel; const TkJson *layouts; } SafeTokens;
 typedef struct SafeFunc {
     char *name;
     char *file;
@@ -134,8 +134,16 @@ typedef struct SafeSource {
     char *abs;
     char *rel;
     int lang;
+    int unavailable;
+    char *expanded;
+    TkJson *layouts;
 } SafeSource;
 typedef struct SafeSources { SafeSource *items; size_t len; } SafeSources;
+TkJson *safe_clang_layouts(char *dump);
+void safe_load_layouts(SafeCtx *ctx, const TkJson *layouts);
+void safe_frontend_evidence(const TkJson *scope, const char *snapshot, TkJson *checked);
+void safe_frontend_collect(const char *root, SafeSources *sources, TkFindings *findings, TkJson *scope);
+int safe_source_content(const char *abs, const char *expanded, TkBuf *out, char *err, size_t cap);
 int safe_zig_build(const char *root, SafeSources *sources, TkFindings *findings, TkJson *scope);
 int safe_source_add(const char *root, const char *target, const char *path,
                     int lang, SafeSources *out, TkFindings *findings, int must_exist);

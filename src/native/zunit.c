@@ -6,6 +6,7 @@ typedef struct ZigWalk {
     const char *file;
     const char *text;
     size_t len;
+    int failed;
 } ZigWalk;
 
 static ZigWalk g_zig_walk;
@@ -48,7 +49,8 @@ static int tk_zig_add_node(ZigWalk *walk, int kind, size_t start, size_t end,
     if (signature) {
         node->signature = tk_strndup(signature, signature_len);
     }
-    if (!node->file || !node->name) {
+    if (!node->file || !node->name || (signature && !node->signature)) {
+        free(node->signature);
         free(node->file);
         free(node->name);
         return 0;
@@ -61,10 +63,11 @@ static void tk_zig_node_cb(unsigned kind, size_t start, size_t end,
                            size_t name_pos, size_t name_len, unsigned flags) {
     ZigWalk *walk = &g_zig_walk;
     if (!walk->unit || !walk->text) return;
-    if (start > end || end > walk->len || name_pos > walk->len) return;
-    if (name_pos + name_len > walk->len) name_len = walk->len - name_pos;
+    if (start > end || end > walk->len || name_pos > walk->len || name_len > walk->len-name_pos) {
+        walk->failed = 1; return;
+    }
     char *name = tk_strndup(walk->text + name_pos, name_len);
-    if (!name) return;
+    if (!name) { walk->failed = 1; return; }
     if (kind == 3) {
         size_t n = strlen(name);
         if (n >= 2 && name[0] == '"' && name[n - 1] == '"') {
@@ -76,10 +79,20 @@ static void tk_zig_node_cb(unsigned kind, size_t start, size_t end,
     size_t sig_len = kind == 1 ? end - start : 0;
     long line = (long)tk_zig_line_at(walk->text, walk->len, kind == 0 ? start : name_pos);
     if (!tk_zig_add_node(walk, (int)kind, start, end, name, line, flags, sig, sig_len)) {
-        free(name);
+        walk->failed = 1; free(name);
         return;
     }
     free(name);
+}
+
+int tk_zig_scan_bytes(TkZigUnit *out, const char *file, const TkBuf *bytes) {
+    TkZigNodesExported parse = tk_zig_nodes_export();
+    if (!parse || !out || !file || !bytes || !bytes->data || g_zig_walk.unit) return TK_INCOMPLETE;
+    g_zig_walk = (ZigWalk){out,file,bytes->data,bytes->len,0};
+    int status = parse(bytes->data,bytes->len,tk_zig_node_cb);
+    if (g_zig_walk.failed) status = TK_INCOMPLETE;
+    memset(&g_zig_walk,0,sizeof(g_zig_walk));
+    return status;
 }
 
 static int tk_zig_file_seen(const TkZigUnit *unit, const char *rel) {
@@ -272,21 +285,8 @@ int tk_zig_unit_analyze(const char *root_abs, const char *target, const char *ro
             continue;
         }
         free(abs);
-        g_zig_walk.unit = out;
-        g_zig_walk.file = rel;
-        g_zig_walk.text = bytes.data;
-        g_zig_walk.len = bytes.len;
         size_t before_nodes = out->node_count;
-        TkZigNodesExported nodes_fn = tk_zig_nodes_export();
-        if (!nodes_fn) {
-            tk_zig_fail(out, TK_INCOMPLETE, rel, -1, "Zig AST export is unavailable from truekeel.dll");
-            tk_buf_free(&bytes);
-            gap = 1;
-            break;
-        }
-        int parsed = nodes_fn(bytes.data, bytes.len, tk_zig_node_cb);
-        g_zig_walk.unit = NULL;
-        g_zig_walk.text = NULL;
+        int parsed = tk_zig_scan_bytes(out,rel,&bytes);
         if (parsed == 2 || parsed < 0 || !bytes.data) {
             tk_zig_fail(out, TK_INCOMPLETE, rel, -1, "Zig parser unavailable");
             tk_buf_free(&bytes);

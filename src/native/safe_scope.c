@@ -5,6 +5,7 @@
 static void safe_sources_free(SafeSources *s) {
     for (size_t i = 0; i < s->len; ++i) {
         free(s->items[i].target); free(s->items[i].abs); free(s->items[i].rel);
+        free(s->items[i].expanded); tk_json_free(s->items[i].layouts);
     }
     free(s->items); memset(s, 0, sizeof(*s));
 }
@@ -43,6 +44,7 @@ int safe_source_add(const char *root, const char *target, const char *path,
     if (!next) { free(abs); free(rel); return 0; }
     out->items = next;
     SafeSource *s = &out->items[out->len++];
+    memset(s,0,sizeof(*s));
     s->target = tk_strdup(target); s->abs = abs; s->rel = rel ? rel : tk_strdup(path); s->lang = lang;
     return 1;
 }
@@ -119,6 +121,9 @@ int safe_run_analysis(const char *root, TkFindings *findings, TkJson *checked,
         }
     }
     if (automatic) target_count = safe_zig_build(root,&sources,findings,*scope_out);
+    if (automatic && target_count) safe_frontend_collect(root,&sources,findings,*scope_out);
+    if (automatic) for (size_t i = 0; i < sources.len; ++i)
+        if (!sources.items[i].expanded) sources.items[i].unavailable = 1;
     auto_source_count = sources.len;
     // Project-provided safety lists can only add required inputs, never remove target-graph inputs.
     const TkJson *cfg_sources = safety ? tk_json_get(safety, "sources") : NULL;
@@ -132,13 +137,12 @@ int safe_run_analysis(const char *root, TkFindings *findings, TkJson *checked,
     for (size_t i = 0; cfg_eps && cfg_eps->kind == TK_JSON_ARRAY && i < cfg_eps->as.array.len; ++i)
         if (cfg_eps->as.array.items[i]->kind == TK_JSON_STRING)
             tk_json_array_push(entrypoints, tk_json_new_string_z(cfg_eps->as.array.items[i]->as.string.data));
-    size_t seen_cap = sources.len * 8 + 16, seen_len = 0;
-    char **seen = (char **)tk_calloc(seen_cap, sizeof(char *));
     TkJson *providers = tk_json_new_array(0);
     for (size_t si = 0; si < sources.len; ++si) {
         SafeSource *src = &sources.items[si];
+        if (src->unavailable) continue;
         TkBuf content; char read_err[512] = "";
-        if (!tk_read_file(src->abs, &content, 32U * 1024U * 1024U, read_err, sizeof(read_err))) continue;
+        if (!safe_source_content(src->abs,src->expanded,&content,read_err,sizeof(read_err))) continue;
         SafeTokens toks;
         if (safe_tokenize(content.data ? content.data : "", content.len, &toks)) {
             SafeFunc *funcs = NULL; size_t func_count = 0;
@@ -162,11 +166,19 @@ int safe_run_analysis(const char *root, TkFindings *findings, TkJson *checked,
     size_t passed = 0, violated = 0, incomplete = 0, function_count = 0;
     TkJson *source_list = tk_json_new_array(0);
     for (size_t si = 0; si < sources.len; ++si) {
+        if (sources.items[si].unavailable) {
+            tk_json_array_push(missing,tk_json_new_string_z(sources.items[si].rel));
+            continue;
+        }
         TkJson *si_obj = tk_json_new_object(4);
         tk_json_object_set_z(si_obj, "abs", sources.items[si].abs);
         tk_json_object_set_z(si_obj, "rel", sources.items[si].rel);
         tk_json_object_set_z(si_obj, "target", sources.items[si].target);
         tk_json_object_set_int(si_obj, "lang", sources.items[si].lang);
+        if (sources.items[si].expanded) {
+            tk_json_object_set_z(si_obj,"expanded",sources.items[si].expanded);
+            if (sources.items[si].layouts) tk_json_object_set(si_obj,"layouts",tk_json_deep_copy(sources.items[si].layouts));
+        }
         tk_json_array_push(source_list, si_obj);
     }
     TkJson *rec_summaries = NULL, *rec_report = NULL;
@@ -175,17 +187,26 @@ int safe_run_analysis(const char *root, TkFindings *findings, TkJson *checked,
     TkJson *fn_summaries = safe_build_fn_summaries(root, source_list, providers, &effects, rec_summaries, budget);
     tk_json_free(source_list);
     char snapshot[65];
-    if (!automatic || !tk_json_digest(*scope_out,snapshot)) safe_sha_config_hex(root, snapshot, sizeof(snapshot));
+    if (automatic) {
+        if (!tk_json_digest(*scope_out,snapshot)) {
+            tk_proj_finding(findings,TK_INCOMPLETE,"TK.EVIDENCE","build.zig","cannot hash frontend inventory");
+            snprintf(snapshot,sizeof(snapshot),"unavailable");
+        }
+        safe_frontend_evidence(*scope_out,snapshot,checked);
+    } else safe_sha_config_hex(root,snapshot,sizeof(snapshot));
     for (size_t si = 0; si < sources.len; ++si) {
         SafeSource *src = &sources.items[si];
+        if (src->unavailable) continue;
         TkBuf content; char read_err[512] = "";
-        if (!tk_read_file(src->abs, &content, 32U * 1024U * 1024U, read_err, sizeof(read_err))) {
+        if (!safe_source_content(src->abs,src->expanded,&content,read_err,sizeof(read_err))) {
             TkBuf d; tk_buf_init(&d); tk_buf_printf(&d, "cannot read required source %s: %s", src->rel, read_err);
             tk_proj_finding(findings, TK_INCOMPLETE, "TK.ANALYSIS.SOURCE", src->rel, d.data); tk_buf_free(&d);
             tk_json_array_push(missing, tk_json_new_string_z(src->rel));
             continue;
         }
-        TkBuf pp; tk_buf_init(&pp); safe_preprocess(root, src->rel, content.data ? content.data : "", content.len, &pp);
+        TkBuf pp; tk_buf_init(&pp);
+        if (src->expanded) { pp = content; tk_buf_init(&content); }
+        else safe_preprocess(root, src->rel, content.data ? content.data : "", content.len, &pp);
         SafeTokens toks;
         if (!safe_tokenize(pp.data ? pp.data : "", pp.len, &toks)) {
             tk_buf_free(&pp);
@@ -198,6 +219,7 @@ int safe_run_analysis(const char *root, TkFindings *findings, TkJson *checked,
         }
         tk_buf_free(&pp);
         tk_buf_free(&content);
+        toks.layouts = src->layouts;
         toks.rel = tk_strdup(src->rel);
         SafeFunc *funcs = NULL; size_t func_count = 0;
         safe_extract_functions(&toks, src->lang, &funcs, &func_count);
@@ -210,12 +232,6 @@ int safe_run_analysis(const char *root, TkFindings *findings, TkJson *checked,
         }
         for (size_t fi = 0; fi < func_count; ++fi) {
             funcs[fi].file = tk_strdup(src->rel);
-            char key[512];
-            snprintf(key, sizeof(key), "%s|%s|%s", src->target, src->rel, funcs[fi].name);
-            int dup = 0;
-            for (size_t s = 0; s < seen_len; ++s) if (!strcmp(seen[s], key)) { dup = 1; break; }
-            if (dup) continue;
-            if (seen_len < seen_cap) seen[seen_len++] = tk_strdup(key);
             TkJson *req = tk_json_new_object(4);
             tk_json_object_set_z(req, "target", src->target);
             tk_json_object_set_z(req, "language", src->lang ? "Zig" : "C");
@@ -244,7 +260,8 @@ int safe_run_analysis(const char *root, TkFindings *findings, TkJson *checked,
                     const char *ps = tk_json_get_str(props, pnames[p], "INCOMPLETE");
                     TkJson *item = tk_json_new_object(13);
                     TkBuf obj; tk_buf_init(&obj);
-                    tk_buf_printf(&obj, "%s::%s::%s::%s", src->target, src->lang ? "Zig" : "C", funcs[fi].name, pnames[p]);
+                    tk_buf_printf(&obj, "%s::%s::%s:%ld::%s::%s", src->target, src->lang ? "Zig" : "C",
+                                  src->rel, funcs[fi].line, funcs[fi].name, pnames[p]);
                     tk_json_object_set_z(item, "object", obj.data ? obj.data : "");
                     tk_json_object_set_z(item, "rule", rules[p]);
                     tk_json_object_set_int(item, "version", 1);
@@ -323,8 +340,6 @@ int safe_run_analysis(const char *root, TkFindings *findings, TkJson *checked,
     if (rec_summaries) tk_json_free(rec_summaries);
     tk_json_free(fn_summaries);
     tk_json_free(providers);
-    for (size_t i = 0; i < seen_len; ++i) free(seen[i]);
-    free(seen);
     safe_sources_free(&sources);
     safe_effect_table_free(&effects);
     tk_json_free(config);

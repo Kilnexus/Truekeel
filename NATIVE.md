@@ -44,6 +44,8 @@ The CLI at `zig-out/bin/truekeel.exe` links the native `truekeel.dll` (six core 
 
 The safety checker can consume a unique provider in the current target or an explicitly linked target. A C file-local definition and a Zig function without an export cannot serve as cross-target providers. The call graph records the provider file, target, language and line. Link visibility alone does not verify ABI compatibility.
 
+For flat C records, the checker tracks positional and designated scalar constants, including the implicit zero initialization of omitted fields.
+
 The C analyzer derives a bounded set of guarded field operations from definitions and exit conditions. These cover allocation of an integer buffer, checked append and read, and release through one forwarding layer. It tracks concrete capacities, counts, read cursors, output writes and both allocation outcomes. This requires recognizable guards, integer arguments, an identifiable owner, and an immediately checked initializer result. General aliasing, equivalent rewrites and deeper forwarding chains may still produce incomplete results.
 
 ## Read-only Col6Forge frontend
@@ -59,7 +61,20 @@ zig build test "-Dcol6forge-root=$col"
 
 When there is no `truekeel.json`, the CLI can discover a named Zig module with a literal C source list referenced by `addCSourceFiles`. It reads the module root, importing executable roots under `src/`, and local Zig imports under the directory containing the C frontend. It records quoted headers, declared flags, input hashes and excluded paths under `scope.build_zig`. An existing malformed manifest is an error. The scanner never executes the project's build script.
 
-This mode returns `INCOMPLETE` (exit 2). Header expansion, flag semantics, the selected target and the complete Zig graph remain unverified. Findings require review. The regression checks inventory and analyzer behavior, including the incomplete verdict. It grants no build authorization. Without the root option, `zig build test` runs the standalone native suite.
+The C frontend uses Zig 0.17.1 and Clang for an explicit `x86_64-windows-gnu` analysis target. It accepts the supported C11 or C17 standard flag, `-Wall`, `-Wextra`, `-pedantic-errors` and bounded macro definitions or undefinitions. A failed compiler invocation cannot supply a partial translation unit. The analyzer reconciles the names and source lines of active function definitions with the Clang AST before consuming preprocessed source. It uses the reported offsets, size and alignment for supported named records. Unsupported layouts, including bitfields and embedded records, remain outside this model.
+
+The Zig parser reads the build script and source files using `std.zig.Ast`. Literal local import edges are distinguished from external module names and files outside the frontend. A syntax error invalidates that file. Macro expansion, compiler probes and Zig parsing run locally. Use trusted source trees, a trusted toolchain and a working directory outside the inspected tree. The compiler cache belongs to the working directory.
+
+| Report field | What to inspect |
+| --- | --- |
+| `scope.c_frontend` | Selected analysis target, compiler digest, unit status, headers, expanded source digest, definitions and record layouts |
+| `scope.zig_frontend` | File syntax status, declaration counts and import resolution |
+| `scope.missing` | Discovered inputs with no accepted frontend result |
+| `evidence` | The combined outcome of frontend and per-function checks |
+
+This discovery mode returns `INCOMPLETE` (exit 2). The actual build target, full dependency graph, Zig name binding and compile-time semantics remain unverified. The scope gap is recorded even if all enumerated functions pass. Review individual findings before acting on them. Several diagnostics can refer to a single unresolved construct.
+
+Run `zig build test -Dfrontend-tests=true` to exercise the local frontend fixtures with PowerShell 7. The Col6Forge option adds a read-only regression against a real checkout. Running `zig build test` alone exercises the standalone native suite.
 
 ## Verification limits
 

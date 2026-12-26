@@ -21,7 +21,7 @@ static int cache_cmp_str(const void *a, const void *b) {
 int safety_cache_key(const char *root, char *hex, size_t cap, char *err, size_t errcap) {
     TkSha256 h;
     tk_sha256_init(&h);
-    const char *ver = "safety-cache/2|truekeel-native/" TK_NATIVE_VERSION "|safety-local-fn/1";
+    const char *ver = "safety-cache/3|truekeel-native/" TK_NATIVE_VERSION "|safety-local-fn/1";
     tk_sha256_update(&h, ver, strlen(ver));
     tk_sha256_update(&h, "|root|", 6);
     tk_sha256_update(&h, root, strlen(root));

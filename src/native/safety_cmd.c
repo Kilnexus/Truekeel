@@ -350,7 +350,7 @@ int tk_cmd_safety(int argc, char **argv) {
                 tk_json_object_set_bool(meta, "stored", stored);
                 if (!stored) tk_json_object_set_z(meta, "store_error", cerr);
             } else {
-                tk_json_object_set_z(meta, "role", "disabled (no --cache directory supplied)");
+                tk_json_object_set_z(meta, "role", cache_dir ? "key unavailable" : "disabled");
                 tk_json_object_set(report, "cache", meta);
             }
         }

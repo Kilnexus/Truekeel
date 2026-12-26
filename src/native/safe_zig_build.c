@@ -1,4 +1,6 @@
 #include "safe_internal.h"
+#include "workspace.h"
+#include "zigresolve.h"
 
 /* Inventory a literal AddCSourceFilesOptions attached to a named module.
    Nothing in the build script is executed. Unresolved configuration always
@@ -9,6 +11,8 @@ typedef struct {
     TkFindings *findings;
     TkJson *inputs, *flags, *outside;
     char area[256];
+    TkJson *zig_units;
+    int parsed, attempted;
 } Scan;
 
 static void gap(Scan *s, const char *file, const char *detail) {
@@ -139,32 +143,68 @@ static int module(Scan *s, const SafeTokens *t) {
     return 1;
 }
 
-static void imports(Scan *s, const char *rel, const SafeTokens *t) {
-    for (size_t i = 0; i < t->len; ++i) {
-        if (!IS(i,"@import")) continue;
-        char arg[256], path[512];
-        if (!IS(i+1,"(") || !IS(i+3,")") || !literal(&t->items[i+2],arg,sizeof(arg))) {
-            gap(s,rel,"dynamic import is outside static discovery"); continue;
-        }
-        if (!suffix(arg,".zig")) continue;
+static void import_edge(Scan *s, const char *rel, const TkZigNode *node, TkJson *edges) {
+    TkJson *edge = tk_json_new_object(4);
+    tk_json_array_push(edges,edge);
+    tk_json_object_set_int(edge,"line",node->line);
+    tk_json_object_set_z(edge,"specifier",node->name);
+    const char *status = "module";
+    if (node->kind == 4 || strchr(node->name,92)) {
+        status = "unsupported";
+        gap(s,rel,"dynamic or escaped Zig import");
+    } else if (suffix(node->name,".zig")) {
         const char *slash = strrchr(rel,'/');
-        size_t dir = slash ? (size_t)(slash-rel)+1 : 0;
-        const char *part = arg;
-        while (!strncmp(part,"../",3) && dir) {
-            --dir;
-            while (dir && rel[dir-1] != '/') --dir;
-            part += 3;
+        char *dir = slash ? tk_strndup(rel,(size_t)(slash-rel)) : tk_strdup("");
+        char *path = dir ? tk_zig_normalize_rel(dir,node->name) : NULL;
+        if (!path || !path_ok(path)) {
+            status = "nonlocal";
+            gap(s,rel,"Zig import leaves source tree");
+        } else {
+            tk_json_object_set_z(edge,"path",path);
+            if (strncmp(path,s->area,strlen(s->area))) {
+                status = "outside_frontend";
+                tk_json_array_push(s->outside,tk_json_new_string_z(path));
+            } else if (!tk_path_local_file(s->root,path)) {
+                status = "missing";
+                gap(s,path,"missing or linked Zig import");
+            } else {
+                add(s,path,1);
+                status = "local";
+            }
         }
-        if (!dir || !tk_path_is_clean_relative(part) || dir+strlen(part) >= sizeof(path)) {
-            gap(s,rel,"nonlocal import"); continue;
-        }
-        memcpy(path,rel,dir); strcpy(path+dir,part);
-        if (!path_ok(path)) { gap(s,rel,"import leaves source tree"); continue; }
-        if (strncmp(path,s->area,strlen(s->area))) {
-            tk_json_array_push(s->outside,tk_json_new_string_z(path)); continue;
-        }
-        add(s,path,1);
+        free(path); free(dir);
     }
+    tk_json_object_set_z(edge,"resolution",status);
+}
+
+static int parse_unit(Scan *s, const char *rel, const TkBuf *buf, int follow) {
+    TkZigUnit unit = {0};
+    int status = tk_zig_scan_bytes(&unit,rel,buf);
+    ++s->attempted;
+    TkJson *row = tk_json_new_object(6), *edges = tk_json_new_array(0);
+    tk_json_object_set_z(row,"file",rel);
+    tk_json_object_set_z(row,"syntax",tk_status_name(status));
+    tk_json_object_set(row,"imports",edges);
+    tk_json_array_push(s->zig_units,row);
+    if (status != TK_PASSED) {
+        long line = unit.node_count ? unit.nodes[0].line : -1;
+        tk_findings_add(s->findings,status,"TK.ANALYSIS.ZIG_AST",rel,line,NULL,
+                        status == TK_VIOLATED ? "Zig syntax error" : "Zig AST unavailable");
+    } else {
+        ++s->parsed;
+        int functions = 0, exports = 0, bindings = 0;
+        for (size_t j = 0; j < unit.node_count; ++j) {
+            const TkZigNode *node = &unit.nodes[j];
+            if (node->kind == 1) { ++functions; if (node->flags & 2) ++exports; }
+            if (node->kind == 2) ++bindings;
+            if (follow && (node->kind == 3 || node->kind == 4)) import_edge(s,rel,node,edges);
+        }
+        tk_json_object_set_int(row,"function_declarations",functions);
+        tk_json_object_set_int(row,"exports",exports);
+        tk_json_object_set_int(row,"bindings",bindings);
+    }
+    tk_zig_unit_free(&unit);
+    return status == TK_PASSED;
 }
 
 /* Track local quoted headers as inputs even when there is no compiler
@@ -202,19 +242,23 @@ static void headers(Scan *s, const char *rel, const char *data, int depth) {
 }
 
 int safe_zig_build(const char *root, SafeSources *sources, TkFindings *findings, TkJson *scope) {
-    Scan scan = {root,sources,findings,tk_json_new_array(0),tk_json_new_array(0),tk_json_new_array(0),{0}};
+    Scan scan = {root,sources,findings,tk_json_new_array(0),tk_json_new_array(0),tk_json_new_array(0),{0},tk_json_new_array(0),0,0};
     TkJson *info = tk_json_new_object(8);
     tk_json_object_set(scope,"build_zig",info);
     tk_json_object_set(info,"inputs",scan.inputs);
     tk_json_object_set(info,"declared_flags",scan.flags);
     tk_json_object_set(info,"outside_frontend",scan.outside);
     tk_json_object_set_bool(info,"executed",0);
-    tk_json_object_set_bool(info,"flags_applied",0);
+    TkJson *syntax = tk_json_new_object(5);
+    tk_json_object_set(scope,"zig_frontend",syntax);
+    tk_json_object_set_z(syntax,"parser","std.zig.Ast");
+    tk_json_object_set_bool(syntax,"semantic_binding_verified",0);
+    tk_json_object_set(syntax,"units",scan.zig_units);
     TkBuf script;
     SafeTokens tokens;
     int found = 0;
     if (read_input(&scan,"build.zig","build",&script)) {
-        if (safe_tokenize(script.data,script.len,&tokens)) {
+        if (parse_unit(&scan,"build.zig",&script,0) && safe_tokenize(script.data,script.len,&tokens)) {
             found = module(&scan,&tokens);
             safe_tokens_free(&tokens);
         }
@@ -223,7 +267,7 @@ int safe_zig_build(const char *root, SafeSources *sources, TkFindings *findings,
     tk_json_object_set_bool(info,"literal_options",found);
     tk_json_object_set_z(info,"frontend_directory",scan.area);
     gap(&scan,"build.zig",found ?
-        "static frontend subset only; header expansion, flags, target selection and full Zig graph unverified" :
+        "static frontend subset only; build target, Zig semantics and full build graph unverified" :
         "missing, ambiguous or dynamic C module declaration");
     for (size_t i = 0; i < sources->len; ++i) {
         const char *rel = sources->items[i].rel;
@@ -231,11 +275,14 @@ int safe_zig_build(const char *root, SafeSources *sources, TkFindings *findings,
         TkBuf buf;
         if (!read_input(&scan,rel,zig ? "Zig" : "C",&buf)) continue;
         if (!zig) headers(&scan,rel,buf.data,0);
-        if (zig && safe_tokenize(buf.data,buf.len,&tokens)) {
-            imports(&scan,rel,&tokens);
-            safe_tokens_free(&tokens);
+        if (zig && parse_unit(&scan,rel,&buf,1)) {
+            /* Keep exactly the bytes that supplied the AST for all passes. */
+            sources->items[i].expanded = buf.data;
+            tk_buf_init(&buf);
         }
         tk_buf_free(&buf);
     }
+    tk_json_object_set_int(syntax,"parsed_files",scan.parsed);
+    tk_json_object_set_int(syntax,"attempted_files",scan.attempted);
     return found;
 }

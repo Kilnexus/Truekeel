@@ -45,6 +45,7 @@ int safe_parse_decl_c(SafeCtx *ctx, SafeState *state, size_t *idx, size_t end, i
         array_len = (int)n; i = close + 1;
     }
     SafeVal init = safe_val_uninit();
+    size_t init_start = 0, init_end = 0;
     int has_init = 0, zero_init = 0, array_init_ok = 0;
     long long init_vals[64]; int init_count = 0;
     if (i < end && !strcmp(t->items[i].text, "=")) {
@@ -74,7 +75,9 @@ int safe_parse_decl_c(SafeCtx *ctx, SafeState *state, size_t *idx, size_t end, i
                 }
                 array_init_ok = ok && init_count <= array_len;
                 if (!array_init_ok) safe_gap_local(ctx, "TK.ANALYSIS.UNSUPPORTED", t->items[i].line, "array initializer must be a constant list up to literal length");
-            } else if (!zero_init) safe_gap_local(ctx, "TK.ANALYSIS.UNSUPPORTED", t->items[i].line, "only zero aggregate initialization is supported");
+            } else if (!zero_init && safe_struct_is_aggregate(ctx,typebuf.data)) {
+                init_start = i+1; init_end = close;
+            } else if (!zero_init) safe_gap_local(ctx, "TK.ANALYSIS.UNSUPPORTED", t->items[i].line, "unsupported braced initializer");
             i = close + 1;
         } else {
         size_t expr_start = i;
@@ -137,7 +140,7 @@ if (!is_ptr && typebuf.data && strchr(typebuf.data, '*')) { is_ptr = 1; width = 
         if (semi >= end) { *idx = end; *flow = 0; return 1; }
         *idx = semi + 1; *flow = 0; return 1;
     }
-    if (zero_init) {
+    if (init_start || zero_init) {
         init = safe_val_int(0, 0, 32, 0, 1);
     } else if (!has_init) {
         init = safe_val_uninit();
@@ -166,8 +169,11 @@ if (!is_ptr && typebuf.data && strchr(typebuf.data, '*')) { is_ptr = 1; width = 
     }
     if (!safe_state_add_var(state, vname, typebuf.data ? typebuf.data : "", init))
         safe_gap_local(ctx, "TK.ANALYSIS.REPORT", vline, "cannot record local variable");
-    if (!is_ptr && safe_struct_is_aggregate(ctx, typebuf.data ? typebuf.data : ""))
-        safe_struct_decl(ctx, state, vname, typebuf.data ? typebuf.data : "", zero_init, vline);
+    if (!is_ptr && safe_struct_is_aggregate(ctx, typebuf.data ? typebuf.data : "")) {
+        if (!safe_struct_decl(ctx,state,vname,typebuf.data,zero_init || init_start,vline))
+            safe_gap_local(ctx,"TK.ANALYSIS.REPORT",vline,"cannot record aggregate fields");
+        else if (init_start) safe_struct_initializer(ctx,state,vname,typebuf.data,init_start,init_end);
+    }
     tk_buf_free(&typebuf);
     // Move to ';'. Multiple declarators after the first are explicitly unsupported.
     size_t semi = safe_stmt_end(t, i, end);

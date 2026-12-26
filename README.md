@@ -17,6 +17,8 @@ $tk = './zig-out/bin/truekeel.exe'
 
 The safety command checks the queue example without compiling its products. The mixed example builds C and Zig targets. The project test runs two queue programs and checks their output. Run managed builds and tests only on trusted projects.
 
+With PowerShell 7 installed, `zig build test -Dfrontend-tests=true` also runs local frontend regression cases. For an existing Zig project without a Truekeel manifest, the [read-only discovery mode](NATIVE.md#read-only-col6forge-frontend) can analyze a supported subset of `build.zig`. It reports compiler and syntax evidence while keeping the overall result incomplete.
+
 ## Interpret a report
 
 | Exit | Verdict | Meaning |

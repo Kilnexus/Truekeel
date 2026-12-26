@@ -229,8 +229,9 @@ int tk_c_parse_flags(const char *root_full, const TkJson *row,
             flags[flag_count++] = copy;
             continue;
         }
-        if (!strcmp(arg, "-std=c11") || !strcmp(arg, "-std=c17")) {
-            ++std_count;
+        int standard = !strcmp(arg, "-std=c11") || !strcmp(arg, "-std=c17");
+        if (standard || !strcmp(arg,"-pedantic-errors") || !strcmp(arg,"-Wall") || !strcmp(arg,"-Wextra")) {
+            if (standard) ++std_count;
             char **next = (char **)tk_realloc(flags, (flag_count + 1) * sizeof(char *));
             char *copy = tk_strdup(arg);
             if (!next || !copy) {

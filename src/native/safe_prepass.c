@@ -162,14 +162,18 @@ static TkJson *sp_round(const TkJson *previous, const char *root, const TkJson *
         const char *abs = tk_json_get_str(s, "abs", ""), *rel = tk_json_get_str(s, "rel", ""), *target = tk_json_get_str(s, "target", "");
         int lang = (int)tk_json_get_int(s, "lang", 0);
         TkBuf raws; char re[256] = "";
-        if (!tk_read_file(abs, &raws, 32U * 1024U * 1024U, re, sizeof(re))) continue;
+        const char *expanded = tk_json_get_str(s,"expanded",NULL);
+        if (!safe_source_content(abs,expanded,&raws,re,sizeof(re))) continue;
         SafeTokens rawtoks; memset(&rawtoks, 0, sizeof(rawtoks));
         SafeFunc *rawfs = NULL; size_t rawfn = 0;
         if (safe_tokenize(raws.data ? raws.data : "", raws.len, &rawtoks))
             safe_extract_functions(&rawtoks, lang, &rawfs, &rawfn);
-        TkBuf pp; tk_buf_init(&pp); safe_preprocess(root, rel, raws.data ? raws.data : "", raws.len, &pp); tk_buf_free(&raws);
+        TkBuf pp; tk_buf_init(&pp);
+        if (expanded) pp = raws;
+        else { safe_preprocess(root, rel, raws.data ? raws.data : "", raws.len, &pp); tk_buf_free(&raws); }
         SafeTokens toks;
         if (safe_tokenize(pp.data ? pp.data : "", pp.len, &toks)) {
+            toks.layouts = tk_json_get(s,"layouts");
             SafeFunc *fs = NULL; size_t fn = 0; safe_extract_functions(&toks, lang, &fs, &fn);
             for (size_t fi = 0; fi < fn; ++fi) {
                 if (!safe_prepass_candidate(&toks, &fs[fi])) continue;

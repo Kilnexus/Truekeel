@@ -36,6 +36,7 @@ typedef struct TkToolInfo {
     char error[512];
 } TkToolInfo;
 
+int tk_hash_file(const char *path, char out[65]);
 void tk_tool_init(TkToolInfo *tool);
 void tk_tool_free(TkToolInfo *tool);
 int tk_tool_discover(const char *zig_override, TkToolInfo *tool);
@@ -187,6 +188,7 @@ typedef struct TkZigUnit {
     char *detail;
 } TkZigUnit;
 
+int tk_zig_scan_bytes(TkZigUnit *out, const char *file, const TkBuf *bytes);
 int tk_zig_unit_analyze(const char *root_abs, const char *target, const char *root_rel,
                         const TkJson *modules, const TkToolInfo *tool,
                         const TkChildEnv *env, TkZigUnit *out);

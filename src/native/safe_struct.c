@@ -118,6 +118,7 @@ static void ss_scan(SafeCtx *ctx) {
     ctx->structs_loaded = 1;
     const SafeTokens *t = ctx->tokens;
     if (!t) return;
+    if (t->layouts) { safe_load_layouts(ctx,t->layouts); return; }
     for (size_t i = 0; i + 3 < t->len; ++i) {
         if (t->items[i].kind != SAFE_ST_IDENT || strcmp(t->items[i].text, "struct")) continue;
         size_t open = 0; const char *name = NULL;

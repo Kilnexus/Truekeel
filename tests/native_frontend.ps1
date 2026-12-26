@@ -1,7 +1,7 @@
 #Requires -Version 7.0
 param(
     [Parameter(Mandatory)][string]$Exe,
-    [Parameter(Mandatory)][string]$Col6ForgeRoot,
+    [string]$Col6ForgeRoot,
     [string]$Engine
 )
 
@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $repo = Split-Path -Parent $PSScriptRoot
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
-$col = (Resolve-Path -LiteralPath $Col6ForgeRoot).Path
+if ($Col6ForgeRoot) { $col = (Resolve-Path -LiteralPath $Col6ForgeRoot).Path }
 if ($Engine) {
     $env:Path = (Split-Path -Parent (Resolve-Path -LiteralPath $Engine).Path) + ';' + $env:Path
 }
@@ -143,6 +143,60 @@ $fixture | Set-Content -LiteralPath "$d/build.zig" -Encoding utf8NoBOM
 'pub fn g() i32 { return 42; }' | Set-Content -LiteralPath "$d/src/front/dep.zig" -Encoding utf8NoBOM
 $r = Invoke-SafetyCase mini $d 2
 Assert-Condition ($r.scope.source_count -eq 3 -and $r.analysis_summary.passed_functions -eq 2) 'Mini import closure'
+Assert-Condition ($r.evidence.verdict -eq 'INCOMPLETE' -and $r.findings.rule -notcontains 'TK.EVIDENCE') 'Scope omitted from evidence'
+Assert-Condition ($r.scope.c_frontend.accepted_units -eq 1 -and $r.scope.c_frontend.flags_applied) 'C frontend unavailable'
+Assert-Condition ($r.scope.zig_frontend.parsed_files -eq 3 -and $r.scope.zig_frontend.units.imports.resolution -contains 'local') 'AST import lost'
+
+$controlled = $fixture.Replace('"-std=c11"', '"-std=c11", "-DSELECT=1"')
+$controlled | Set-Content -LiteralPath "$d/build.zig" -Encoding utf8NoBOM
+'struct Sample { char flag; int value; };' | Set-Content -LiteralPath "$d/src/front/sample.h" -Encoding utf8NoBOM
+@'
+#include "sample.h"
+#if SELECT
+int selected(void) { struct Sample s = {.value=2}; return 8 / s.value; }
+#else
+int fallback(void) { struct Sample s = {1}; return 8 / s.value; }
+#endif
+int untouched(void) { struct Sample s; return s.value; }
+'@ | Set-Content -LiteralPath "$d/src/front/x.c" -Encoding utf8NoBOM
+$r = Invoke-SafetyCase macro-on $d 2
+$unit = $r.scope.c_frontend.units[0]
+$layout = $unit.records | Where-Object name -eq Sample
+Assert-Condition ($unit.status -eq 'PASSED' -and $unit.headers.path -contains 'src/front/sample.h') 'Transitive input missing'
+Assert-Condition ($layout.size -eq 8 -and $layout.fields[1].offset -eq 4) 'Incorrect record layout'
+$chosen = $r.functions | Where-Object function -eq selected
+Assert-Condition ($chosen.line -eq 3 -and $chosen.status -eq 'PASSED' -and $r.functions.function -notcontains 'fallback') 'Incorrect active definition'
+Assert-Condition ($r.findings.rule -contains 'TK.MEMORY.UNINITIALIZED') 'Uninitialized control lost'
+$controlled.Replace('SELECT=1','SELECT=0') | Set-Content -LiteralPath "$d/build.zig" -Encoding utf8NoBOM
+$r = Invoke-SafetyCase macro-off $d 2
+Assert-Condition ($r.scope.c_frontend.units[0].expanded_sha256 -ne $unit.expanded_sha256) 'Stale translation unit'
+Assert-Condition ($r.functions.function -contains 'fallback' -and $r.functions.function -notcontains 'selected') 'Inactive branch remained visible'
+Assert-Condition (@($r.findings | Where-Object { $_.line -eq 5 -and $_.rule -eq 'TK.NUMERIC.DIV_ZERO' }).Count -eq 1) 'Implicit zero was lost'
+
+'struct Sample { long long flag; int value; };' | Set-Content -LiteralPath "$d/src/front/sample.h" -Encoding utf8NoBOM
+$r = Invoke-SafetyCase header-change $d 2
+$changed = $r.scope.c_frontend.units[0].records | Where-Object name -eq Sample
+Assert-Condition ($changed.fields[1].offset -eq 8 -and $changed.size -eq 16) 'Changed header layout stale'
+
+'int broken(void) { return 1 + ; }' | Set-Content -LiteralPath "$d/src/front/x.c" -Encoding utf8NoBOM
+$r = Invoke-SafetyCase rejected-c $d 2
+Assert-Condition (!$r.scope.c_frontend.accepted_units -and $r.scope.missing -contains 'src/front/x.c' -and $r.functions.function -notcontains 'broken') 'Partial C tree accepted'
+$fixture.Replace('"-std=c11"', '"-std=c11", "-unknown"') | Set-Content -LiteralPath "$d/build.zig" -Encoding utf8NoBOM
+'pub fn incomplete( {' | Set-Content -LiteralPath "$d/src/front/dep.zig" -Encoding utf8NoBOM
+$r = Invoke-SafetyCase rejected-options-and-zig $d 2
+Assert-Condition ($r.findings.rule -contains 'TK.ANALYSIS.ZIG_AST' -and $r.findings.rule -contains 'TK.ANALYSIS.C_FRONTEND') 'Missing compiler rejection'
+Assert-Condition (!$r.scope.c_frontend.flags_applied -and $r.scope.missing -contains 'src/front/dep.zig') 'Failed unit included'
+'pub fn g() i32 { return 42; }' | Set-Content -LiteralPath "$d/src/front/dep.zig" -Encoding utf8NoBOM
+'int f(void) { return 42; }' | Set-Content -LiteralPath "$d/src/front/x.c" -Encoding utf8NoBOM
+$fixture | Set-Content -LiteralPath "$d/build.zig" -Encoding utf8NoBOM
+$oldZig = $env:TRUEKEEL_ZIG
+try {
+    $env:TRUEKEEL_ZIG = Join-Path $work 'absent-zig.exe'
+    $r = Invoke-SafetyCase missing-compiler $d 2
+    Assert-Condition (!$r.scope.c_frontend.accepted_units -and $r.scope.missing -contains 'src/front/x.c' -and $r.functions.function -notcontains 'f') 'Missing compiler fell back to raw C'
+} finally {
+    $env:TRUEKEEL_ZIG = $oldZig
+}
 foreach ($test in @(@('missing','"src/front/lost.c"'),@('escape','"../other.c"'),@('dynamic','source_path'))) {
     $fixture.Replace('"src/front/x.c"',$test[1]) | Set-Content -LiteralPath "$d/build.zig" -Encoding utf8NoBOM
     $r = Invoke-SafetyCase $test[0] $d 2
@@ -152,12 +206,29 @@ foreach ($test in @(@('missing','"src/front/lost.c"'),@('escape','"../other.c"')
 $r = Invoke-SafetyCase malformed $d 2
 Assert-Condition (!$r.scope.build_zig) 'Malformed explicit configuration bypassed'
 
+if (!$Col6ForgeRoot) {
+    $rows | ConvertTo-Json | Set-Content -LiteralPath "$work/results.json" -Encoding utf8NoBOM
+    Write-Host "$($rows.Count) standalone frontend regression cases passed."
+    exit 0
+}
 $script = Get-Content -LiteralPath "$col/build.zig" -Raw -Encoding utf8
 $block = [regex]::Match($script,'(?s)const\s+c_frontend\b.*?\.files\s*=\s*&\.\{(.*?)\}').Groups[1].Value
 $expected = @([regex]::Matches($block,'"([^"]+\.c)"') | ForEach-Object { $_.Groups[1].Value })
 Assert-Condition ($expected.Count -ge 8) 'Review the changed Col6Forge frontend declaration'
 $r = Invoke-SafetyCase col6forge $col 2
 $inventory = $r.scope.build_zig
+$objects = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($entry in $r.checked) {
+    Assert-Condition ($objects.Add("$($entry.rule)|$($entry.object)")) "Duplicate evidence for $($entry.object)"
+}
+Assert-Condition ($r.evidence.verdict -eq 'INCOMPLETE' -and !$r.authorizes_build -and $r.findings.rule -notcontains 'TK.EVIDENCE') 'Ledger disagrees with scope'
+$c = $r.scope.c_frontend
+$z = $r.scope.zig_frontend
+Assert-Condition ($c.accepted_units -eq $expected.Count -and $c.flags_applied -and !$c.build_target_verified) 'C evidence incomplete'
+Assert-Condition ($c.units.definitions.Count -eq @($r.functions | Where-Object language -eq C).Count -and $c.units.definitions.matched -notcontains $false) 'C definition coverage mismatch'
+Assert-Condition (!$r.scope.missing.Count -and $z.parsed_files -eq ($inventory.inputs | Where-Object kind -eq Zig).Count+1) 'Missing Zig AST'
+Assert-Condition ($z.units.imports.resolution -contains 'local' -and !$z.semantic_binding_verified) 'Incorrect Zig scope'
+
 Assert-Condition ($inventory.literal_options -and !$inventory.executed -and !$r.scope.trusted_auto_derivation) 'Build discovery mode changed'
 Assert-Condition ($r.findings.rule -contains 'TK.ANALYSIS.BUILD_ZIG') 'Missing scope limitation'
 $actual = @($inventory.inputs | Where-Object kind -eq C | ForEach-Object file)
